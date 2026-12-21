@@ -23,7 +23,7 @@ body{margin:0;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var
 .tab:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.14)}
 .tab.active{background:var(--tg);color:#fff;border-color:transparent;transform:translateY(-2px) scale(1.06);box-shadow:0 8px 18px rgba(0,0,0,.25)}
 .tab .flag{width:22px;height:15px;object-fit:cover;border-radius:3px;margin-right:8px;vertical-align:-2px;box-shadow:0 0 0 1px rgba(255,255,255,.6)}
-.layout{display:grid;grid-template-columns:minmax(320px,38%) 1fr;gap:14px;padding:12px;max-width:1700px;margin:0 auto}
+.layout{display:grid;grid-template-columns:var(--lw,38%) 14px 1fr;gap:0;padding:12px;max-width:1700px;margin:0 auto}
 .list-panel{background:#fff;border-radius:18px;padding:0 0 10px;overflow:auto;max-height:calc(100vh - 80px);position:sticky;top:60px;box-shadow:0 10px 30px rgba(79,70,229,.12);border-top:8px solid var(--c1)}
 .country-head{display:flex;align-items:center;gap:12px;padding:16px 18px 6px;background:linear-gradient(180deg,var(--soft),#fff)}
 .big-flag{width:44px;height:30px;object-fit:cover;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.2)}
@@ -62,7 +62,15 @@ body{margin:0;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var
 .empty-icon{font-size:56px;margin-bottom:8px}
 .viewer-empty p{font-size:16px;font-weight:600;color:#4c1d95}
 .foot{text-align:center;color:#6b21a8;font-size:12.5px;padding:10px 16px 22px;font-weight:600}
-@media (max-width:900px){.layout{grid-template-columns:1fr}.list-panel{position:static;max-height:none}.viewer-panel{min-height:75vh}}
+.splitter{cursor:col-resize;position:relative;display:flex;align-items:center;justify-content:center;user-select:none;touch-action:none}
+.splitter::before{content:"";position:absolute;top:0;bottom:0;left:50%;width:3px;transform:translateX(-50%);border-radius:3px;background:linear-gradient(180deg,#6366f1,#ec4899,#f59e0b);opacity:.35;transition:.2s}
+.splitter .grip{position:sticky;top:45vh;width:12px;height:54px;border-radius:8px;background:#fff;border:2px solid #a5b4fc;box-shadow:0 2px 8px rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;z-index:2}
+.splitter .grip i{width:4px;height:4px;border-radius:50%;background:#6366f1;display:block}
+.splitter:hover::before,.splitter.dragging::before{opacity:1;width:5px}
+.splitter:hover .grip,.splitter.dragging .grip{border-color:#ec4899}
+body.resizing,body.resizing *{cursor:col-resize!important;user-select:none!important}
+body.resizing iframe{pointer-events:none}
+@media (max-width:900px){.layout{grid-template-columns:1fr}.splitter{display:none}.list-panel{position:static;max-height:none}.viewer-panel{min-height:75vh}}
 
 .chapter-badge{position:absolute;right:30px;top:50%;transform:translateY(-50%);z-index:2}
 .chapter-circle{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fef3c7,#fbbf24 55%,#f97316);color:#4c1d95;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;box-shadow:0 0 0 4px rgba(255,255,255,.55),0 12px 28px rgba(0,0,0,.28);font-family:Cambria,Georgia,serif}
@@ -87,6 +95,7 @@ body{margin:0;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var
 
   <main class="layout">
     <section class="list-panel" id="listPanel" aria-live="polite"></section>
+    <div class="splitter" id="splitter" role="separator" aria-orientation="vertical" aria-label="Drag to resize panels" title="Drag left or right to resize. Double-click to reset."><span class="grip"><i></i><i></i><i></i></span></div>
 
     <section class="viewer-panel">
       <div class="viewer-bar">
@@ -358,6 +367,35 @@ const REPORT_DATA = [
   showCountry(start);
 })();
 
+
+  /* drag the partition line to resize the two panels */
+  (function () {
+    const sp = document.getElementById("splitter"), lay = document.querySelector(".layout");
+    if (!sp || !lay) return;
+    function setW(px) {
+      const r = lay.getBoundingClientRect(), min = 240, max = r.width - 340;
+      const w = Math.max(min, Math.min(max, px));
+      lay.style.setProperty("--lw", w + "px");
+      return w;
+    }
+    try { const saved = localStorage.getItem("leftPanelWidth"); if (saved) setW(+saved); } catch (e) {}
+    let dragging = false;
+    function move(e) {
+      if (!dragging) return;
+      const x = (e.touches ? e.touches[0].clientX : e.clientX) - lay.getBoundingClientRect().left - 12;
+      const w = setW(x);
+      try { localStorage.setItem("leftPanelWidth", Math.round(w)); } catch (err) {}
+    }
+    function stop() { dragging = false; sp.classList.remove("dragging"); document.body.classList.remove("resizing"); }
+    function start(e) { dragging = true; sp.classList.add("dragging"); document.body.classList.add("resizing"); e.preventDefault(); }
+    sp.addEventListener("mousedown", start);
+    sp.addEventListener("touchstart", start, { passive: false });
+    window.addEventListener("mousemove", move);
+    window.addEventListener("touchmove", move, { passive: false });
+    window.addEventListener("mouseup", stop);
+    window.addEventListener("touchend", stop);
+    sp.addEventListener("dblclick", () => { lay.style.removeProperty("--lw"); try { localStorage.removeItem("leftPanelWidth"); } catch (e) {} });
+  })();
 </script>
 </body>
 </html>
