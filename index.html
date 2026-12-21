@@ -19,9 +19,9 @@ body{margin:0;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var
 .title-countries{display:inline-block;font-size:clamp(12px,1.4vw,14.5px);letter-spacing:.08em;font-weight:700;margin:4px 0 0;padding:6px 16px;border-radius:999px;background:rgba(255,255,255,.2);backdrop-filter:blur(2px)}
 .divider{border:0;height:6px;margin:0;background:linear-gradient(90deg,#ff9933,#ffffff 16%,#138808 28%,#3c3b6e 42%,#c8102e 56%,#bc002d 66%,#ffcd00 76%,#d52b1e 86%,#0055a4 100%)}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:16px 12px;background:rgba(255,255,255,.85);position:sticky;top:0;z-index:5;box-shadow:0 4px 14px rgba(79,70,229,.10)}
-.tab{border:0;color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;cursor:pointer;font-size:14.5px;transition:.2s;opacity:.78;box-shadow:0 3px 8px rgba(0,0,0,.12)}
-.tab:hover{opacity:1;transform:translateY(-2px)}
-.tab.active{opacity:1;transform:translateY(-2px) scale(1.06);box-shadow:0 8px 18px rgba(0,0,0,.22);outline:3px solid #fff;outline-offset:-3px}
+.tab{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--tc);background:#fff;color:var(--tc);padding:9px 18px;border-radius:999px;font-weight:700;cursor:pointer;font-size:14.5px;transition:.25s;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.tab:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,.14)}
+.tab.active{background:var(--tg);color:#fff;border-color:transparent;transform:translateY(-2px) scale(1.06);box-shadow:0 8px 18px rgba(0,0,0,.25)}
 .tab .flag{width:22px;height:15px;object-fit:cover;border-radius:3px;margin-right:8px;vertical-align:-2px;box-shadow:0 0 0 1px rgba(255,255,255,.6)}
 .layout{display:grid;grid-template-columns:minmax(320px,38%) 1fr;gap:18px;padding:18px;max-width:1700px;margin:0 auto}
 .list-panel{background:#fff;border-radius:18px;padding:0 0 10px;overflow:auto;max-height:calc(100vh - 110px);position:sticky;top:78px;box-shadow:0 10px 30px rgba(79,70,229,.12);border-top:8px solid var(--c1)}
@@ -154,7 +154,7 @@ const REPORT_DATA = [
       { title: "Program Acquisition Cost by Weapon System, FY2026", pages: "pp. i–vi, 1-2", by: "Under Secretary of Defense (Comptroller)", url: "https://comptroller.war.gov/Portals/45/Documents/defbudget/FY2026/FY2026_Weapons.pdf", file: "US - Program Acquisition Cost by Weapon System FY2026.pdf" }
     ],
     other: [
-      { title: "Consolidated Appropriations Act, 2026 (Public Law 119-75), Division A", pages: "Division A", by: "US Government Publishing Office", url: "https://www.govinfo.gov/content/pkg/PLAW-119publ75/html/PLAW-119publ75.htm" }
+      { title: "Consolidated Appropriations Act, 2026 (Public Law 119-75), Division A", pages: "Division A", by: "US Government Publishing Office", url: "https://www.govinfo.gov/content/pkg/PLAW-119publ75/pdf/PLAW-119publ75.pdf", file: "US - Consolidated Appropriations Act 2026 Public Law 119-75.pdf" }
     ]
   },
   {
@@ -169,7 +169,7 @@ const REPORT_DATA = [
       { title: "The Defence Investment Plan, 2026", pages: "pp. 11, 14–15, 25, 29, 40–41, 55–56, 73, 78–80", by: "Ministry of Defence", url: "https://assets.publishing.service.gov.uk/media/6a44e989167a99cf0018da38/The_Defence_Investment_Plan.pdf", file: "UK - Defence Investment Plan 2026.pdf" }
     ],
     other: [
-      { title: "Supply and Appropriation (Main Estimates) Act 2026", pages: "bill stages", by: "UK Parliament", url: "https://bills.parliament.uk/bills/4253" }
+      { title: "Supply and Appropriation (Main Estimates) Act 2026", pages: "—", by: "legislation.gov.uk (The National Archives)", url: "https://www.legislation.gov.uk/ukpga/2026/25/pdfs/ukpga_20260025_en.pdf", file: "UK - Supply and Appropriation Main Estimates Act 2026.pdf" }
     ]
   },
   {
@@ -195,7 +195,7 @@ const REPORT_DATA = [
       { title: "2026 Integrated Investment Program: Overview factsheet", pages: "p. 2", by: "Department of Defence", url: "https://www.defence.gov.au/sites/default/files/2026-04/2026%20IIP%20Overview%20factsheet%20A4_WEB%20%281%29.pdf", file: "Australia - Integrated Investment Program 2026 Factsheet.pdf" }
     ],
     other: [
-      { title: "Appropriation Act (No. 1) 2026–2027 (Act No. 54 of 2026)", pages: "—", by: "Federal Register of Legislation", url: "https://www.legislation.gov.au/C2026A00054" }
+      { title: "Appropriation Act (No. 1) 2026–2027 (Act No. 54 of 2026)", pages: "—", by: "Federal Register of Legislation", url: "https://www.legislation.gov.au/C2026A00054/asmade/2026-06-30/text/original/pdf", file: "Australia - Appropriation Act No 1 2026-27.pdf" }
     ]
   },
   {
@@ -246,10 +246,10 @@ const REPORT_DATA = [
     const u = encodeURIComponent(r.file);
     if (location.protocol === "file:") { localCache[r.file] = u; return u; }
     try {
-      const res = await fetch(u, { method: "HEAD" });
-      localCache[r.file] = res.ok ? u : null;
-    } catch (e) { localCache[r.file] = null; }
-    return localCache[r.file];
+      const res = await fetch(u, { method: "HEAD", cache: "no-store" });
+      if (res.ok) { localCache[r.file] = u; return u; }
+    } catch (e) {}
+    return null;
   }
 
   function el(tag, cls, text) {
@@ -336,7 +336,8 @@ const REPORT_DATA = [
     t.setAttribute("role", "tab");
     const f = el("img", "flag"); f.src = "https://flagcdn.com/w40/" + c.flag + ".png"; f.alt = ""; t.appendChild(f);
     t.appendChild(document.createTextNode(c.name));
-    t.style.background = c.grad;
+    t.style.setProperty("--tc", c.color);
+    t.style.setProperty("--tg", c.grad);
     t.addEventListener("click", () => showCountry(c));
     tabsEl.appendChild(t);
   });
