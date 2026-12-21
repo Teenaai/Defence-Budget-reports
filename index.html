@@ -179,7 +179,7 @@ const REPORT_DATA = [
     ],
     supp: [],
     other: [
-      { title: "Press Conference by the Prime Minister on the Passage of the FY2026 Budget, 7 April 2026", pages: "—", by: "Prime Minister’s Office of Japan", url: "https://japan.kantei.go.jp/105/speech/202604/07kaiken.html" }
+      { title: "Press Conference by the Prime Minister on the Passage of the FY2026 Budget, 7 April 2026", pages: "—", by: "Prime Minister’s Office of Japan", url: "https://japan.kantei.go.jp/105/speech/202604/07kaiken.html", newtab: true }
     ]
   },
   {
@@ -201,16 +201,16 @@ const REPORT_DATA = [
   {
     id: "canada", color: "#b91c1c", soft: "#fef2f2", grad: "linear-gradient(90deg,#d52b1e,#f87171)", name: "Canada", flag: "ca",
     main: [
-      { title: "2026–27 Main Estimates, Department of National Defence", pages: "Tables 191–194", by: "Treasury Board of Canada Secretariat", url: "https://www.canada.ca/en/treasury-board-secretariat/services/planned-government-spending/government-expenditure-plan-main-estimates/2026-27-estimates.html" },
+      { title: "2026–27 Main Estimates, Department of National Defence", pages: "Tables 191–194", by: "Treasury Board of Canada Secretariat", url: "https://publications.gc.ca/collections/collection_2026/sct-tbs/BT31-2-2026-eng.pdf", file: "Canada - Main Estimates 2026-27.pdf" },
       { title: "2026–27 Departmental Plan, National Defence and the Canadian Armed Forces", pages: "pp. 2–5, 13–16, 61, 110–116", by: "Department of National Defence", url: "https://publications.gc.ca/collections/collection_2026/mdn-dnd/D3-37-2026-eng.pdf", file: "Canada - National Defence Departmental Plan 2026-27.pdf" }
     ],
     supp: [
-      { title: "Supplementary Estimates (A), 2026–27, Department of National Defence", pages: "Tables 98–100", by: "Treasury Board of Canada Secretariat", url: "https://www.canada.ca/en/treasury-board-secretariat/services/planned-government-spending/supplementary-estimates/supplementary-estimates-a-2026-27.html" },
-      { title: "Supplementary Estimates (B), 2026–27, Department of National Defence", pages: "Tables 111–113", by: "Treasury Board of Canada Secretariat", url: "https://www.canada.ca/en/treasury-board-secretariat/services/planned-government-spending/supplementary-estimates/supplementary-estimates-b-2026-27.html" }
+      { title: "Supplementary Estimates (A), 2026–27, Department of National Defence", pages: "Tables 98–100", by: "Treasury Board of Canada Secretariat", url: "https://publications.gc.ca/collections/collection_2026/sct-tbs/BT31-2-1-2027-eng.pdf", file: "Canada - Supplementary Estimates A 2026-27.pdf" },
+      { title: "Supplementary Estimates (B), 2026–27, Department of National Defence", pages: "Tables 111–113", by: "Treasury Board of Canada Secretariat", url: "https://www.canada.ca/en/treasury-board-secretariat/services/planned-government-spending/supplementary-estimates/supplementary-estimates-b-2026-27.html", newtab: true }
     ],
     other: [
-      { title: "Standing Senate Committee on National Finance: Main Estimates 2026–27", pages: "—", by: "Senate of Canada", url: "https://www.publications.gc.ca/site/eng/9.967711/publication.html" },
-      { title: "Appropriation Act No. 2, 2026–27 (S.C. 2026, c. 13)", pages: "—", by: "Justice Laws website", url: "https://laws-lois.justice.gc.ca/PDF/2026_13.pdf" }
+      { title: "Standing Senate Committee on National Finance: Main Estimates 2026–27", pages: "—", by: "Senate of Canada", url: "https://publications.gc.ca/collections/collection_2026/sen/yc13-0/YC13-0-451-10-eng.pdf", file: "Canada - Senate National Finance Committee Report on Main Estimates 2026-27.pdf" },
+      { title: "Appropriation Act No. 2, 2026–27 (S.C. 2026, c. 13)", pages: "—", by: "Justice Laws website", url: "https://laws-lois.justice.gc.ca/PDF/2026_13.pdf", file: "Canada - Appropriation Act No 2 2026-27.pdf" }
     ]
   },
   {
@@ -220,7 +220,7 @@ const REPORT_DATA = [
     ],
     supp: [],
     other: [
-      { title: "Loi n° 2026-103 du 19 février 2026 de finances pour 2026", pages: "—", by: "Vie publique", url: "https://www.vie-publique.fr/loi/300444-budget-de-letat-2026-loi-de-finances-2026" }
+      { title: "Loi n° 2026-103 du 19 février 2026 de finances pour 2026", pages: "—", by: "Vie publique", url: "https://www.vie-publique.fr/loi/300444-budget-de-letat-2026-loi-de-finances-2026", newtab: true }
     ]
   }
 ];
@@ -264,6 +264,16 @@ const REPORT_DATA = [
     if (btn) btn.classList.add("active");
     vTitle.textContent = r.title;
     vPages.textContent = r.pages && r.pages !== "—" ? "Pages used in the chapter: (" + r.pages + ")" : "";
+    if (r.newtab) {
+      window.open(r.url, "_blank", "noopener");
+      frame.removeAttribute("src");
+      empty.style.display = "flex";
+      empty.querySelector("p").textContent = "This website does not allow its page to be shown inside the dashboard, so it has opened in a new browser tab. You can also click “Open in new tab”.";
+      newTab.href = r.url;
+      newTab.setAttribute("aria-disabled", "false");
+      hint.style.display = "none";
+      return;
+    }
     const loc = await localUrl(r);
     const src = loc || r.url;
     if (!src) {
@@ -298,6 +308,7 @@ const REPORT_DATA = [
       b.appendChild(el("span", "r-pages", "(" + r.pages + ")"));
       const meta = el("span", "r-meta", r.by);
       if (!r.url) meta.appendChild(el("span", "badge none", "not online"));
+      else if (r.newtab) meta.appendChild(el("span", "badge none", "opens in new tab"));
       else if (r.file) {
         localUrl(r).then(u => { if (u) meta.appendChild(el("span", "badge local", "saved copy")); });
       }
