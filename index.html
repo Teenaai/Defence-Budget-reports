@@ -265,7 +265,7 @@ const REPORT_DATA = [
     if (location.protocol === "file:") { localCache[r.file] = u; return u; }
     try {
       const res = await fetch(u, { method: "HEAD", cache: "no-store" });
-      if (res.ok) { localCache[r.file] = u; return u; }
+      if (res.ok) { const lm = res.headers.get("last-modified") || ""; const v = lm ? "?v=" + encodeURIComponent(Date.parse(lm) || lm) : ""; localCache[r.file] = u + v; return u + v; }
     } catch (e) {}
     return null;
   }
