@@ -248,6 +248,12 @@ const REPORT_DATA = [
   const hint = document.getElementById("viewerHint");
   const localCache = {};
   function setTop(){ const t=document.querySelector(".tabs"); document.documentElement.style.setProperty("--top", ((t?t.offsetHeight:52)+8)+"px"); }
+  function fitPanels(){
+    if (window.innerWidth <= 900) { document.querySelectorAll(".viewer-panel,.list-panel").forEach(p=>{p.style.height="";p.style.maxHeight="";}); return; }
+    const v=document.querySelector(".viewer-panel"), l=document.querySelector(".list-panel");
+    [v,l].forEach(p=>{ if(!p) return; const top=Math.max(p.getBoundingClientRect().top,0); const h=Math.max(window.innerHeight-top-12,300)+"px"; if(p===v){p.style.height=h;} else {p.style.maxHeight=h;} });
+  }
+  window.addEventListener("scroll", fitPanels, {passive:true}); window.addEventListener("resize", fitPanels); window.addEventListener("load", fitPanels); setTimeout(fitPanels, 300);
   setTop(); window.addEventListener("resize", setTop); window.addEventListener("load", setTop); setTimeout(setTop, 300);
 
   // Check whether a copy of the report exists in the /reports folder of this site.
@@ -274,7 +280,7 @@ const REPORT_DATA = [
   async function openReport(r, btn) {
     setTop();
     const lay = document.querySelector(".layout");
-    if (lay && window.innerWidth > 900) { const t = document.querySelector(".tabs"); const off = (t ? t.offsetHeight : 0) + 4; window.scrollTo({ top: lay.getBoundingClientRect().top + window.scrollY - off, behavior: "smooth" }); }
+    if (lay && window.innerWidth > 900) { const t = document.querySelector(".tabs"); const off = (t ? t.offsetHeight : 0) + 4; window.scrollTo({ top: lay.getBoundingClientRect().top + window.scrollY - off, behavior: "smooth" }); setTimeout(fitPanels, 600); }
     document.querySelectorAll(".report.active").forEach(b => b.classList.remove("active"));
     if (btn) btn.classList.add("active");
     vTitle.textContent = r.title;
