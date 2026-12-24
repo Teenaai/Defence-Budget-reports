@@ -7,7 +7,7 @@
   <style>
 :root{--ink:#1d2433;--muted:#5b6478;--c1:#3b82f6;--c2:#93c5fd;--soft:#eff6ff}
 *{box-sizing:border-box}
-body{margin:0;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:linear-gradient(135deg,#fdf2ff 0%,#eef6ff 45%,#fff7ed 100%);min-height:100vh}
+body{margin:0;overflow-x:hidden;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:linear-gradient(135deg,#fdf2ff 0%,#eef6ff 45%,#fff7ed 100%);min-height:100vh}
 .hero{background:linear-gradient(120deg,#4f46e5 0%,#7c3aed 30%,#db2777 65%,#f59e0b 100%);color:#fff;text-align:center;padding:12px 16px 12px;position:relative;overflow:hidden}
 .hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.12)}
 .hero::before{width:320px;height:320px;left:-80px;top:-140px}
@@ -251,7 +251,7 @@ const REPORT_DATA = [
   function fitPanels(){
     if (window.innerWidth <= 900) { document.querySelectorAll(".viewer-panel,.list-panel").forEach(p=>{p.style.height="";p.style.maxHeight="";}); return; }
     const v=document.querySelector(".viewer-panel"), l=document.querySelector(".list-panel");
-    [v,l].forEach(p=>{ if(!p) return; const top=Math.max(p.getBoundingClientRect().top,0); const h=Math.max(window.innerHeight-top-12,300)+"px"; if(p===v){p.style.height=h;} else {p.style.maxHeight=h;} });
+    [v,l].forEach(p=>{ if(!p) return; const top=Math.max(p.getBoundingClientRect().top,0); const vh=document.documentElement.clientHeight||window.innerHeight; const h=Math.max(vh-top-16,300)+"px"; if(p===v){p.style.height=h;} else {p.style.maxHeight=h;} });
   }
   window.addEventListener("scroll", fitPanels, {passive:true}); window.addEventListener("resize", fitPanels); window.addEventListener("load", fitPanels); setTimeout(fitPanels, 300);
   setTop(); window.addEventListener("resize", setTop); window.addEventListener("load", setTop); setTimeout(setTop, 300);
