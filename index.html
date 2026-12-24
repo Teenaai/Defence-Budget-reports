@@ -57,6 +57,15 @@ body{margin:0;overflow-x:hidden;font-family:"Segoe UI",Roboto,Helvetica,Arial,sa
 .btn[aria-disabled="true"]{opacity:.4;pointer-events:none}
 .viewer-hint{font-size:12.5px;color:#92400e;background:#fef3c7;padding:7px 16px;display:none}
 .viewer-frame-wrap{position:relative;flex:1}
+#pjs{position:absolute;inset:0;display:none;flex-direction:column;background:#525659}
+#pjsBar{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#323639;color:#fff;font-size:13px}
+#pjsBar button{background:#4a4f53;color:#fff;border:0;border-radius:6px;padding:3px 10px;font-size:14px;cursor:pointer}
+#pjsBar button:hover{background:#5d6367}
+#pjsScroll{flex:1;overflow-y:scroll;overflow-x:auto;padding:12px 0}
+#pjsScroll .pg{margin:0 auto 12px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.5);position:relative}
+#pjsScroll canvas{display:block;width:100%;height:100%}
+.vmode{font-size:12px;border:1px solid #c7d2fe;background:#eef2ff;color:#3730a3;border-radius:999px;padding:6px 12px;cursor:pointer;margin-right:8px;white-space:nowrap}
+
 #viewer{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
 .viewer-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);background:radial-gradient(circle at 30% 30%,#fce7f3,transparent 40%),radial-gradient(circle at 70% 60%,#dbeafe,transparent 45%),radial-gradient(circle at 50% 90%,#fef3c7,transparent 40%)}
 .empty-icon{font-size:56px;margin-bottom:8px}
@@ -79,6 +88,7 @@ body.resizing iframe{pointer-events:none}
 .chapter-circle .nm{font-size:10.5px;font-weight:700;line-height:1.2}
 @media (max-width:900px){.chapter-badge{position:static;transform:none;display:flex;justify-content:center;margin-top:8px}.chapter-circle{width:86px;height:86px}}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 </head>
 <body>
   <header class="hero">
@@ -104,11 +114,12 @@ body.resizing iframe{pointer-events:none}
           <span class="viewer-title" id="viewerTitle">Select a report from the list</span>
           <span class="viewer-pages" id="viewerPages"></span>
         </div>
-        <a class="btn" id="openNewTab" href="#" target="_blank" rel="noopener" aria-disabled="true">Open in new tab ↗</a>
+        <div style="display:flex;align-items:center"><button type="button" class="vmode" id="vmode"></button><a class="btn" id="openNewTab" href="#" target="_blank" rel="noopener" aria-disabled="true">Open in new tab ↗</a></div>
       </div>
       <div class="viewer-hint" id="viewerHint">If the report does not appear here, click “Open in new tab”.</div>
       <div class="viewer-frame-wrap">
         <iframe id="viewer" title="Report viewer"></iframe>
+        <div id="pjs"><div id="pjsBar"><button type="button" id="pjsOut" title="Zoom out">−</button><button type="button" id="pjsIn" title="Zoom in">+</button><button type="button" id="pjsFit" title="Fit to width">Fit width</button><span id="pjsInfo" style="margin-left:auto"></span></div><div id="pjsScroll"></div></div>
         <div class="viewer-empty" id="viewerEmpty">
           <div class="empty-icon">📄</div>
           <p>Click any report title on the left to open it here.</p>
@@ -277,7 +288,68 @@ const REPORT_DATA = [
     return e;
   }
 
+
+  // ---- Simple PDF viewer (PDF.js) with a normal scroll bar ----
+  let viewMode = "simple";
+  try { viewMode = localStorage.getItem("viewMode") || "simple"; } catch (e) {}
+  const vmodeBtn = document.getElementById("vmode");
+  const pjs = document.getElementById("pjs"), pjsScroll = document.getElementById("pjsScroll"), pjsInfo = document.getElementById("pjsInfo");
+  let pjsDoc = null, pjsScale = 0, pjsObs = null, pjsToken = 0, lastOpen = null;
+  function setModeLabel(){ vmodeBtn.textContent = viewMode === "simple" ? "Viewer: Simple (switch to Chrome)" : "Viewer: Chrome (switch to Simple)"; }
+  setModeLabel();
+  vmodeBtn.addEventListener("click", () => { viewMode = viewMode === "simple" ? "chrome" : "simple"; try { localStorage.setItem("viewMode", viewMode); } catch (e) {} setModeLabel(); if (lastOpen) openReport(lastOpen.r, lastOpen.btn); });
+  function sameOrigin(u){ try { return new URL(u, location.href).origin === location.origin && location.protocol !== "file:"; } catch (e) { return false; } }
+  function hidePjs(){ pjs.style.display = "none"; pjsToken++; if (pjsObs) pjsObs.disconnect(); pjsScroll.innerHTML = ""; pjsDoc = null; }
+  async function showPjs(src){
+    const tok = ++pjsToken;
+    frame.removeAttribute("src"); frame.style.display = "none";
+    pjs.style.display = "flex"; pjsScroll.innerHTML = ""; pjsInfo.textContent = "Loading…";
+    if (!window.pdfjsLib) { throw new Error("pdf.js not loaded"); }
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    const doc = await pdfjsLib.getDocument(src).promise;
+    if (tok !== pjsToken) return;
+    pjsDoc = doc; pjsScale = 0;
+    await layoutPjs(tok);
+  }
+  async function layoutPjs(tok){
+    const doc = pjsDoc; if (!doc) return;
+    const first = await doc.getPage(1);
+    const base = first.getViewport({ scale: 1 });
+    if (!pjsScale) pjsScale = Math.min(2, (pjsScroll.clientWidth - 40) / base.width);
+    if (pjsObs) pjsObs.disconnect();
+    pjsScroll.innerHTML = "";
+    const boxes = [];
+    for (let i = 1; i <= doc.numPages; i++) {
+      const d = document.createElement("div"); d.className = "pg"; d.dataset.n = i;
+      d.style.width = Math.round(base.width * pjsScale) + "px"; d.style.height = Math.round(base.height * pjsScale) + "px";
+      pjsScroll.appendChild(d); boxes.push(d);
+    }
+    pjsObs = new IntersectionObserver(ents => ents.forEach(en => { if (en.isIntersecting) renderPg(en.target, tok); }), { root: pjsScroll, rootMargin: "600px 0px" });
+    boxes.forEach(b => pjsObs.observe(b));
+    updInfo();
+  }
+  async function renderPg(box, tok){
+    if (box.dataset.done) return; box.dataset.done = "1";
+    const pg = await pjsDoc.getPage(+box.dataset.n); if (tok !== pjsToken) return;
+    const vp = pg.getViewport({ scale: pjsScale * (window.devicePixelRatio || 1) });
+    const c = document.createElement("canvas"); c.width = vp.width; c.height = vp.height;
+    const v1 = pg.getViewport({ scale: pjsScale }); box.style.height = Math.round(v1.height) + "px"; box.style.width = Math.round(v1.width) + "px";
+    box.appendChild(c);
+    await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise;
+  }
+  function updInfo(){
+    if (!pjsDoc) return;
+    const boxes = pjsScroll.children; let cur = 1; const top = pjsScroll.scrollTop + 20;
+    for (const b of boxes) { if (b.offsetTop <= top) cur = +b.dataset.n; else break; }
+    pjsInfo.textContent = "Page " + cur + " / " + pjsDoc.numPages + " · " + Math.round(pjsScale * 100) + "%";
+  }
+  pjsScroll.addEventListener("scroll", updInfo, { passive: true });
+  function rezoom(f){ if (!pjsDoc) return; const ratio = pjsScroll.scrollTop / (pjsScroll.scrollHeight || 1); pjsScale = f(pjsScale); layoutPjs(pjsToken).then(() => { pjsScroll.scrollTop = ratio * pjsScroll.scrollHeight; }); }
+  document.getElementById("pjsIn").addEventListener("click", () => rezoom(s => Math.min(4, s * 1.2)));
+  document.getElementById("pjsOut").addEventListener("click", () => rezoom(s => Math.max(0.3, s / 1.2)));
+  document.getElementById("pjsFit").addEventListener("click", () => rezoom(() => 0));
   async function openReport(r, btn) {
+    lastOpen = { r, btn };
     setTop();
     const lay = document.querySelector(".layout");
     if (lay && window.innerWidth > 900) { const t = document.querySelector(".tabs"); const off = (t ? t.offsetHeight : 0) + 4; window.scrollTo({ top: lay.getBoundingClientRect().top + window.scrollY - off, behavior: "smooth" }); setTimeout(fitPanels, 600); }
@@ -287,6 +359,7 @@ const REPORT_DATA = [
     vPages.textContent = r.pages && r.pages !== "—" ? "Pages used in the chapter: (" + r.pages + ")" : "";
     if (r.newtab) {
       window.open(r.url, "_blank", "noopener");
+      hidePjs();
       frame.removeAttribute("src");
       empty.style.display = "flex";
       empty.querySelector("p").textContent = "This website does not allow its page to be shown inside the dashboard, so it has opened in a new browser tab. You can also click “Open in new tab”.";
@@ -298,6 +371,7 @@ const REPORT_DATA = [
     const loc = await localUrl(r);
     const src = loc || r.url;
     if (!src) {
+      hidePjs();
       frame.removeAttribute("src");
       empty.style.display = "flex";
       empty.querySelector("p").textContent = r.note || "No online copy is available for this report.";
@@ -307,6 +381,11 @@ const REPORT_DATA = [
       return;
     }
     empty.style.display = "none";
+    if (viewMode === "simple" && loc && sameOrigin(loc) && /\.pdf(\?|$)/i.test(loc)) {
+      try { await showPjs(loc); newTab.href = src; newTab.setAttribute("aria-disabled", "false"); hint.style.display = "none"; return; }
+      catch (e) { hidePjs(); }
+    }
+    hidePjs(); frame.style.display = "";
     frame.src = src;
     newTab.href = src;
     newTab.setAttribute("aria-disabled", "false");
