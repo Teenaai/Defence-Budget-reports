@@ -282,8 +282,8 @@ const GBP_DATA = [
     main: [
       { title: "Fiscal Transparency Code (2019)", len: "30 pages", by: "International Monetary Fund (IMF)", url: "https://www.imf.org/external/np/fad/trans/Code2019.pdf", file: GBP + "1 Planning Money/IMF - Fiscal Transparency Code 2019.pdf" },
       { title: "Recommendation of the Council on Budgetary Governance (2015)", len: "11 pages", by: "Organisation for Economic Co-operation and Development (OECD)", url: "https://legalinstruments.oecd.org/public/doc/319/319.en.pdf", file: GBP + "1 Planning Money/OECD - Recommendation on Budgetary Governance 2015.pdf" },
-      { title: "Best Practices for Budget Transparency (2002), in OECD Journal on Budgeting, Vol. 1, No. 3", len: "171 pages; Best Practices on pp. 7–14", by: "OECD", url: "https://www.oecd.org/content/dam/oecd/en/publications/reports/2002/03/oecd-journal-on-budgeting-volume-1-issue-3_g1gh1489/budget-v1-3-en.pdf", file: GBP + "1 Planning Money/OECD - Best Practices for Budget Transparency 2002 - Journal on Budgeting Vol 1 Issue 3.pdf" },
-      { title: "Quality Budget Institutions: The OECD Spending Better Framework (2025)", len: "181 pages", by: "OECD", url: "https://www.oecd.org/content/dam/oecd/en/publications/reports/2025/11/quality-budget-institutions_8db7b5ed/8e811202-en.pdf", file: GBP + "1 Planning Money/OECD - Spending Better Framework - Quality Budget Institutions 2025.pdf" },
+      { title: "Best Practices for Budget Transparency (2002), in OECD Journal on Budgeting, Vol. 1, No. 3", len: "171 pages; Best Practices on pp. 7–14", by: "OECD", url: "https://www.oecd.org/content/dam/oecd/en/publications/reports/2002/03/oecd-journal-on-budgeting-volume-1-issue-3_g1gh1489/budget-v1-3-en.pdf", file: GBP + "1 Planning Money/OECD - Best Practices for Budget Transparency 2002 - Journal on Budgeting Vol 1 Issue 3 (relevant only 7-14).pdf", note: "Only pages 7–14 of this journal issue contain the Best Practices; the other articles are not part of the standard." },
+      { title: "Quality Budget Institutions: Developments in OECD Countries (2025) – explains the OECD Spending Better Framework", len: "181 pages", by: "OECD", url: "https://www.oecd.org/content/dam/oecd/en/publications/reports/2025/11/quality-budget-institutions_8db7b5ed/8e811202-en.pdf", file: GBP + "1 Planning Money/OECD - Quality Budget Institutions - Developments in OECD Countries 2025.pdf" },
       { title: "PEFA Framework for Assessing Public Financial Management, Second Edition (2019)", len: "112 pages", by: "PEFA Secretariat", url: "https://www.pefa.org/sites/pefa/files/resources/downloads/PEFA%202016_latest%20version_with%20links%20%282%29.pdf", file: GBP + "1 Planning Money/PEFA - Framework Second Edition 2019.pdf" },
       { title: "Report of the Group of Governmental Experts on the UN Report on Military Expenditures, A/72/293 (2017)", len: "23 pages", by: "United Nations General Assembly", url: "https://digitallibrary.un.org/record/1301907/files/A_72_293-EN.pdf", file: GBP + "1 Planning Money/UN - Report on Military Expenditures GGE A-72-293 2017.pdf" }
     ], supp: [], other: [] },
@@ -309,8 +309,18 @@ const GBP_DATA = [
     ], supp: [], other: [] }
 ];
 
+/* Chapter 1: Introduction. The chapter file is kept in the "Chapter 1 Introduction" folder. */
+const CH1 = "Chapter 1 Introduction/";
+const CH1_DATA = [
+  { id: "intro", color: "#0f766e", soft: "#f0fdfa", grad: "linear-gradient(90deg,#0f766e,#2563eb)", name: "Introduction", icon: "📄",
+    label: "Chapter 1: Introduction",
+    main: [
+      { title: "Chapter 1: Introduction (draft of 15-12-26)", len: "9 pages", by: "This study", file: CH1 + "Intro chapter 15-12-26.pdf", note: "Put the file “Intro chapter 15-12-26.pdf” in the Chapter 1 Introduction folder to open it here." }
+    ], supp: [], other: [] }
+];
+
 const CHAPTERS = [
-  { id: "dfrs", tab: "DFRS", ch: "Chapter 1", nm: "Introduction", foot: "Chapter 1: Introduction – Defence Financial Reporting System" },
+  { id: "dfrs", tab: "DFRS", ch: "Chapter 1", nm: "Introduction", foot: "Chapter 1: Introduction – Defence Financial Reporting System", data: CH1_DATA, word: "documents", groupTitle: c => c.label },
   { id: "gbp", tab: "Global Best Practices", ch: "Chapter 2", nm: "Global Best Practices", foot: "Chapter 2: Global Best Practices", data: GBP_DATA, word: "documents", groupTitle: c => c.label },
   { id: "mp", tab: "Money Planned", ch: "Chapter 3", nm: "Money Planned", foot: "Chapter 3: Budget Reports – How Defence Money Is Planned", data: REPORT_DATA, word: "reports" }
 ];
@@ -486,7 +496,8 @@ const CHAPTERS = [
       }
       const meta = el("span", "r-meta", r.by);
       if (r.len) meta.appendChild(el("span", "r-len", r.len));
-      if (!r.url) meta.appendChild(el("span", "badge none", "not online"));
+      if (!r.url && r.file) { localUrl(r).then(u => meta.appendChild(u ? el("span", "badge local", "saved copy") : el("span", "badge none", "file not found"))); }
+      else if (!r.url) meta.appendChild(el("span", "badge none", "not online"));
       else if (r.newtab) meta.appendChild(el("span", "badge none", "opens in new tab"));
       else if (r.file) {
         localUrl(r).then(u => { if (u) meta.appendChild(el("span", "badge local", "saved copy")); });
@@ -513,7 +524,7 @@ const CHAPTERS = [
     head.appendChild(el("h2", null, c.name));
     listEl.appendChild(head);
     const n = c.main.length + c.supp.length + c.other.length;
-    listEl.appendChild(el("p", "count", n + " " + (curCh.word || "reports") + " in " + curCh.ch));
+    listEl.appendChild(el("p", "count", n + " " + ((w => n === 1 ? w.replace(/s$/, "") : w)(curCh.word || "reports")) + " in " + curCh.ch));
     if (curCh.groupTitle) { listEl.appendChild(group(curCh.groupTitle(c), "main", c.main)); }
     else {
     listEl.appendChild(group("Main reports", "main", c.main));
