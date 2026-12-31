@@ -298,9 +298,10 @@ const GBP_DATA = [
       { title: "OECD Good Practices for Performance Budgeting (2019)", len: "64 pages", by: "OECD", url: "https://www.oecd.org/content/dam/oecd/en/publications/reports/2019/05/oecd-good-practices-for-performance-budgeting_0a446f98/c90b0305-en.pdf", file: GBP + "3 Outcome monitoring and evalution/OECD - Good Practices for Performance Budgeting 2019.pdf" },
       { title: "Recommendation of the Council on Public Policy Evaluation, OECD/LEGAL/0478 (2022)", len: "8 pages", by: "OECD", url: "https://betterevaluation.org/sites/default/files/2023-10/OECD-LEGAL-0478-en.pdf", file: GBP + "3 Outcome monitoring and evalution/OECD - Recommendation on Public Policy Evaluation 2022.pdf" }
     ], supp: [], other: [] },
-  { id: "evidence", color: "#7c3aed", soft: "#f5f3ff", grad: "linear-gradient(90deg,#7c3aed,#db2777)", name: "Evidence on India", icon: "📒",
-    label: "Supporting: evidence on India (not standards)",
-    main: [
+  { id: "supporting", color: "#7c3aed", soft: "#f5f3ff", grad: "linear-gradient(90deg,#7c3aed,#db2777)", name: "Supporting Docs", icon: "📒",
+    label: "Supporting documents (not standards; India is not judged against these)",
+    sections: [
+      { title: "a. Evidence on India", items: [
       { title: "Open Budget Survey 2025: India Summary", len: "10 pages", by: "International Budget Partnership", url: "https://internationalbudget.org/sites/default/files/country-surveys-pdfs/2025/open-budget-survey-india-2025-en.pdf", file: GBP + "4 Supporting References/a. Evidence on India/OBS 2025 - India Summary.pdf" },
       { title: "Open Budget Survey 2025: India Questionnaire (May 2026)", len: "142 pages", by: "International Budget Partnership", url: "https://internationalbudget.org/sites/default/files/2026-05/india-202605052133.pdf", file: GBP + "4 Supporting References/a. Evidence on India/OBS 2025 - India Questionnaire.pdf" },
       { title: "Open Budget Survey 2025: Methodology", len: "9 pages", by: "International Budget Partnership", url: "https://internationalbudget.org/wp-content/uploads/OBS-2025-Methodology.pdf", file: GBP + "4 Supporting References/a. Evidence on India/OBS 2025 - Methodology.pdf" },
@@ -308,10 +309,8 @@ const GBP_DATA = [
       { title: "Objective information on military matters, including transparency of military expenditures, A/79/218 (2024)", len: "83 pages", by: "United Nations Secretary-General", url: "https://digitallibrary.un.org/record/4062049/files/A_79_218-EN.pdf", file: GBP + "4 Supporting References/a. Evidence on India/UN - A-79-218 Report on Military Expenditures 2024.pdf", note: "India is not among the reporting countries." },
       { title: "Government Defence Integrity Index 2020: India Country Brief", len: "8 pages", by: "Transparency International – Defence & Security", url: "https://ti-defence.org/gdi/wp-content/uploads/sites/3/2022/01/India_GDI-2020-Brief.pdf", file: GBP + "4 Supporting References/a. Evidence on India/TI - GDI 2020 India Country Brief.pdf", note: "Use only the financial-transparency findings, checked against Indian documents." },
       { title: "India: Public Financial Management Performance Assessment Report (PEFA, 2010)", len: "134 pages", by: "Pratap Ranjan Jena, NIPFP", url: "https://www.pefa.org/sites/pefa/files/assessments/reports/IN-Mar10-PFMPR-Public.pdf", file: GBP + "4 Supporting References/a. Evidence on India/PEFA - India PFM Assessment 2010.pdf", note: "India's only national PEFA assessment." }
-    ], supp: [], other: [] },
-  { id: "guides", color: "#0891b2", soft: "#ecfeff", grad: "linear-gradient(90deg,#0891b2,#7c3aed)", name: "Background Guides", icon: "📓",
-    label: "Supporting: background guides (not used to judge India)",
-    main: [
+      ] },
+      { title: "b. Background guides", items: [
       { title: "Securing Development: Public Finance and the Security Sector (2017)", len: "515 pages", by: "World Bank and United Nations", url: "https://openknowledge.worldbank.org/handle/10986/25138", file: GBP + "4 Supporting References/b. Background guides/WB-UN - Securing Development - Public Finance and the Security Sector 2017.pdf", note: "Key chapters: 2 (public finance and the security sector) and 3 (defence)." },
       { title: "International Standards of Financial Oversight in the Security Sector (2015)", len: "38 pages", by: "Geneva Centre for the Democratic Control of Armed Forces (DCAF)", url: "https://dcaf.ch/sites/default/files/publications/documents/EN_International_standards.pdf", file: GBP + "4 Supporting References/b. Background guides/DCAF - International Standards of Financial Oversight in the Security Sector 2015.pdf" },
       { title: "A Practical Guide to State Participation in the UN Report on Military Expenditures (2022)", len: "16 pages", by: "Stockholm International Peace Research Institute (SIPRI)", url: "https://sipri.org/sites/default/files/2022-10/sipri_2209_gpg_unmilex.pdf", file: GBP + "4 Supporting References/b. Background guides/SIPRI - Practical Guide to UNMILEX 2022.pdf" },
@@ -320,16 +319,16 @@ const GBP_DATA = [
       { title: "ISSAI 300: Performance Audit Principles (2019)", len: "31 pages", by: "INTOSAI", url: "https://www.issai.org/wp-content/uploads/2019/08/ISSAI-300-Performance-Audit-Principles.pdf", file: GBP + "4 Supporting References/b. Background guides/INTOSAI - ISSAI 300 Performance Audit Principles.pdf" },
       { title: "Quality Budget Institutions: Developments in OECD Countries (2025) – explains the OECD Spending Better Framework", len: "181 pages", by: "OECD", url: "https://www.oecd.org/content/dam/oecd/en/publications/reports/2025/11/quality-budget-institutions_8db7b5ed/8e811202-en.pdf", file: GBP + "4 Supporting References/b. Background guides/OECD - Quality Budget Institutions - Developments in OECD Countries 2025.pdf" },
       { title: "Applying Evaluation Criteria Thoughtfully (2021)", len: "84 pages", by: "OECD", url: "https://www.oecd.org/content/dam/oecd/en/publications/reports/2021/03/applying-evaluation-criteria-thoughtfully_45a54ea7/543e84ed-en.pdf", file: GBP + "4 Supporting References/b. Background guides/OECD - Applying Evaluation Criteria Thoughtfully 2021.pdf" }
-    ], supp: [], other: [] },
-  { id: "accrual", color: "#b45309", soft: "#fffbeb", grad: "linear-gradient(90deg,#b45309,#db2777)", name: "Accrual Path", icon: "📔",
-    label: "Supporting: accrual path (for suggestions only)",
-    main: [
+      ] },
+      { title: "c. Accrual path (for suggestions only)", items: [
       { title: "IPSAS 24: Presentation of Budget Information in Financial Statements (2024 edition)", len: "26 pages", by: "International Public Sector Accounting Standards Board (IPSASB), IFAC", url: "https://ifacweb.blob.core.windows.net/publicfiles/2024-12/A33-IPSAS-24.pdf", file: GBP + "4 Supporting References/c. Accrual path (for suggestions)/IPSAS 24 - Presentation of Budget Information.pdf", note: "The cover page of this file wrongly says IPSAS 25; the content is IPSAS 24." },
       { title: "The Conceptual Framework for General Purpose Financial Reporting by Public Sector Entities (2023 update)", len: "113 pages", by: "IPSASB, IFAC", url: "https://ifacweb.blob.core.windows.net/publicfiles/2023-12/IPSASB-Public-Sector-Conceptual-Framework_2023%20-%20Updated%2012-19-23_Secure.pdf", file: GBP + "4 Supporting References/c. Accrual path (for suggestions)/IPSASB - Conceptual Framework 2023 update.pdf" },
       { title: "IPSAS 45: Property, Plant, and Equipment (2023)", len: "120 pages", by: "IPSASB, IFAC", url: "https://ifacweb.blob.core.windows.net/publicfiles/2024-12/C07-IPSAS-45.pdf", file: GBP + "4 Supporting References/c. Accrual path (for suggestions)/IPSASB - IPSAS 45 Property Plant and Equipment 2023.pdf", note: "Covers weapons systems (p. 2084)." },
       { title: "IPSAS 12: Inventories", len: "22 pages", by: "IPSASB, IFAC", url: "https://ifacweb.blob.core.windows.net/publicfiles/2024-12/A21-IPSAS-12.pdf", file: GBP + "4 Supporting References/c. Accrual path (for suggestions)/IPSASB - IPSAS 12 Inventories.pdf", note: "Covers military inventories such as ammunition (p. 359)." },
       { title: "IPSAS 39: Employee Benefits (2016)", len: "59 pages", by: "IPSASB, IFAC", url: "https://www.ifac.org/system/files/publications/files/IPSAS-39-Employee-Benefits.pdf", file: GBP + "4 Supporting References/c. Accrual path (for suggestions)/IPSASB - IPSAS 39 Employee Benefits 2016.pdf", note: "For defence pension liabilities." }
-    ], supp: [], other: [] }
+      ] }
+    ],
+    main: [], supp: [], other: [] }
 ];
 
 /* Chapter 1: Introduction. The chapter file is kept in the "Chapter 1 Introduction" folder. */
@@ -546,9 +545,10 @@ const CHAPTERS = [
     else head.appendChild(el("span", "big-icon", c.icon || "📁"));
     head.appendChild(el("h2", null, c.name));
     listEl.appendChild(head);
-    const n = c.main.length + c.supp.length + c.other.length;
+    const n = c.main.length + c.supp.length + c.other.length + (c.sections ? c.sections.reduce((a, x) => a + x.items.length, 0) : 0);
     listEl.appendChild(el("p", "count", n + " " + ((w => n === 1 ? w.replace(/s$/, "") : w)(curCh.word || "reports")) + " in " + curCh.ch));
-    if (curCh.groupTitle) { listEl.appendChild(group(curCh.groupTitle(c), "main", c.main)); }
+    if (c.sections) { c.sections.forEach(sec => listEl.appendChild(group(sec.title, "main", sec.items))); }
+    else if (curCh.groupTitle) { listEl.appendChild(group(curCh.groupTitle(c), "main", c.main)); }
     else {
     listEl.appendChild(group("Main reports", "main", c.main));
     listEl.appendChild(group("Supplementary reports", "supp", c.supp)); }
